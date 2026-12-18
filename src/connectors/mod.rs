@@ -2,6 +2,7 @@ use custom_error::custom_error;
 
 pub mod insee;
 pub mod local;
+mod pg_tls;
 
 custom_error! { pub Error
     InseeError { source: insee::error::InseeTokenError } = "{source}",
