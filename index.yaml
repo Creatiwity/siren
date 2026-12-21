@@ -2,6 +2,16 @@ apiVersion: v1
 entries:
   siren:
   - apiVersion: v2
+    appVersion: v6.9.1
+    created: "2026-12-21T13:53:28.921525839Z"
+    description: A Helm chart for Siren
+    digest: d9d2fb497e9053d5ae45d4cfb3a3cab88585d9dcfbfe24529fd9c6f2a32d07f2
+    name: siren
+    type: application
+    urls:
+    - https://github.com/Creatiwity/siren/releases/download/siren-1.4.1/siren-1.4.1.tgz
+    version: 1.4.1
+  - apiVersion: v2
     appVersion: v6.8.0
     created: "2026-11-17T21:59:59.192514542Z"
     description: A Helm chart for Siren
@@ -61,4 +71,4 @@ entries:
     urls:
     - https://github.com/Creatiwity/siren/releases/download/siren-1.0.0/siren-1.0.0.tgz
     version: 1.0.0
-generated: "2026-11-17T21:59:59.192538057Z"
+generated: "2026-12-21T13:53:28.921550603Z"
