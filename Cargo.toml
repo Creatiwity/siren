@@ -1,6 +1,6 @@
 [package]
 name = "sirene"
-version = "6.9.0"
+version = "6.9.1"
 authors = ["Julien Blatecky <julien.blatecky@creatiwity.net>"]
 edition = "2024"
 
@@ -31,6 +31,7 @@ futures = "0.3"
 geocoder-core = { version = "0.4", default-features = false, features = ["signed"], optional = true }
 jemallocator = "0.5"
 openssl-sys = { version = "0.9", features = ["vendored"] }
+percent-encoding = "2"
 postgis_diesel = { version = "3.1", features = ["serde"] }
 pq-sys = { version = "0.7", features = ["bundled"] }
 reqwest = { version = "0.13", default-features = false, features = [
@@ -45,6 +46,8 @@ sentry = { version = "0.49", features = [
   "tower-axum-matched-path",
   "panic",
 ] }
+# TLS of the async pool (`connectors::pg_tls`): diesel-async connects without it.
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 tokio = { version = "1.53", features = [
@@ -55,6 +58,8 @@ tokio = { version = "1.53", features = [
   "signal",
   "time",
 ] }
+tokio-postgres = "0.7"
+tokio-postgres-rustls = { version = "0.14", features = ["aws-lc-rs"] }
 tokio-util = { version = "0.7", features = ["compat"] }
 tower = { version = "0.5" }
 tower-http = { version = "0.7", features = [

@@ -1,3 +1,4 @@
+use super::pg_tls::PgTls;
 use crate::diesel_instrumentation::AsyncDieselInstrumentation;
 use diesel::Connection as DieselConnection;
 use diesel::QueryableByName;
@@ -119,6 +120,29 @@ pub fn pending_migrations(database_url: &str) -> Result<Vec<String>, String> {
         .collect())
 }
 
+/// Async pool on `database_url`, over TLS as its `sslmode` / `sslrootcert`
+/// say (see `pg_tls`).
+pub fn async_pool(database_url: &str, max_size: usize) -> Result<Pool<AsyncPgConnection>, String> {
+    let tls = PgTls::from_url(database_url)?;
+    let mut manager_config = ManagerConfig::<AsyncPgConnection>::default();
+    manager_config.custom_setup = Box::new(move |_url| {
+        let tls = tls.clone();
+        Box::pin(async move {
+            let mut conn = tls.connect().await?;
+            conn.set_instrumentation(AsyncDieselInstrumentation::default());
+            Ok(conn)
+        })
+    });
+    let manager = AsyncDieselConnectionManager::<AsyncPgConnection>::new_with_config(
+        database_url,
+        manager_config,
+    );
+    Pool::builder(manager)
+        .max_size(max_size)
+        .build()
+        .map_err(|error| error.to_string())
+}
+
 impl ConnectorBuilder {
     pub fn new(migration_mode: MigrationMode) -> ConnectorBuilder {
         let database_url = database_url();
@@ -147,24 +171,9 @@ impl ConnectorBuilder {
             }
         });
 
-        let mut manager_config = ManagerConfig::<AsyncPgConnection>::default();
-        manager_config.custom_setup = Box::new(|url| {
-            let url = url.to_owned();
-            Box::pin(async move {
-                let mut conn = AsyncPgConnection::establish(&url).await?;
-                conn.set_instrumentation(AsyncDieselInstrumentation::default());
-                Ok(conn)
-            })
-        });
-        let manager = AsyncDieselConnectionManager::<AsyncPgConnection>::new_with_config(
-            database_url.clone(),
-            manager_config,
-        );
-
-        let pool = Pool::builder(manager)
-            .max_size(pool_size)
-            .build()
-            .unwrap_or_else(|error| panic!("Error creating pool for {database_url} ({error})"));
+        let pool = async_pool(&database_url, pool_size)
+            // Not the URL: it carries the password.
+            .unwrap_or_else(|error| panic!("Error creating database pool ({error})"));
 
         ConnectorBuilder { pool, database_url }
     }

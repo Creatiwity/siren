@@ -68,6 +68,7 @@ Search endpoints use raw SQL with parameterized queries for complex filtering (g
 
 ### Connectors (`src/connectors/`)
 - **local**: PostgreSQL connection pool via Diesel/r2d2
+- **pg_tls**: TLS of the async pool. diesel-async connects without TLS, so the pool goes through tokio-postgres + rustls, reading `sslmode` / `sslrootcert` from `DATABASE_URL` the libpq way (the sync connections, migrations and COPY, use libpq itself): a root certificate verifies the chain even with `require`, `verify-full` adds the host name, no `sslrootcert` means no verification. Absent from a `postgresql://` URL, both come from `PGSSLMODE` / `PGSSLROOTCERT`, as in libpq (the only way with the chart's `pg*` fields)
 - **insee**: INSEE API client for daily data sync (requires `INSEE_CREDENTIALS`)
 
 ### Update Workflow (`src/update/`)

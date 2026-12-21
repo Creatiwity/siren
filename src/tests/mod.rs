@@ -11,10 +11,6 @@ mod search;
 mod siege;
 mod staging;
 
-use diesel_async::AsyncPgConnection;
-use diesel_async::pooled_connection::AsyncDieselConnectionManager;
-use diesel_async::pooled_connection::deadpool::Pool;
-
 use crate::connectors::local::Connection;
 
 /// Deliberately distinct from `DATABASE_URL`: running the suite must not be
@@ -22,11 +18,7 @@ use crate::connectors::local::Connection;
 pub async fn test_connection() -> Option<Connection> {
     let url = std::env::var("SIRENE_TEST_DATABASE_URL").ok()?;
 
-    let manager = AsyncDieselConnectionManager::<AsyncPgConnection>::new(url);
-    let pool = Pool::builder(manager)
-        .max_size(1)
-        .build()
-        .expect("pool de test inconstructible");
+    let pool = crate::connectors::local::async_pool(&url, 1).expect("pool de test inconstructible");
 
     Some(
         pool.get()
